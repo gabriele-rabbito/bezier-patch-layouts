@@ -1,3 +1,16 @@
 @use "./variables.scss" as *;
 
 // put your custom CSS here!
+
+@media all and ($mobile) {
+  .flex-component:has(.search) {
+    flex: 0 0 50% !important;
+  }
+  .search {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .search .search-button {
+    width: 100% !important;
+  }
+}

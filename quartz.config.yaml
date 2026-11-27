@@ -21,25 +21,25 @@ configuration:
       code: IBM Plex Mono
     colors:
       lightMode:
-        light: "#faf8f8"
+        light: "#ffffff"
         lightgray: "#e5e5e5"
         gray: "#727272"
         darkgray: "#4e4e4e"
         dark: "#2b2b2b"
-        secondary: "#284b63"
-        tertiary: "#587971"
-        highlight: rgba(143, 159, 169, 0.15)
-        textHighlight: "#fff23688"
+        secondary: "#111111"
+        tertiary: "#727272"
+        highlight: rgba(0, 0, 0, 0.06)
+        textHighlight: "#d4d4d4"
       darkMode:
-        light: "#161618"
-        lightgray: "#393639"
+        light: "#161616"
+        lightgray: "#393939"
         gray: "#7f7f7f"
         darkgray: "#d4d4d4"
         dark: "#ebebec"
-        secondary: "#7b97aa"
-        tertiary: "#84a59d"
-        highlight: rgba(143, 159, 169, 0.15)
-        textHighlight: "#b3aa0288"
+        secondary: "#f5f5f5"
+        tertiary: "#a3a3a3"
+        highlight: rgba(255, 255, 255, 0.08)
+        textHighlight: "#4e4e4e"
   links:
     markdownLinkResolution: shortest
   contentIndex:
@@ -107,7 +107,7 @@ plugins:
     enabled: false
     order: 92
   - source: "@quartz-themes/core"
-    enabled: true
+    enabled: false
     options:
       theme: default
       mode: both
@@ -190,13 +190,13 @@ plugins:
       position: header
       priority: 10
   - source: "@quartz-community/darkmode"
-    enabled: true
+    enabled: false
     layout:
       position: left
       priority: 30
       group: toolbar
   - source: "@quartz-community/reader-mode"
-    enabled: true
+    enabled: false
     layout:
       position: left
       priority: 35
@@ -227,7 +227,7 @@ plugins:
   - source: "@quartz-community/recent-notes"
     enabled: false
   - source: "@quartz-community/spacer"
-    enabled: false
+    enabled: true
     options: {}
     order: 25
     layout:
