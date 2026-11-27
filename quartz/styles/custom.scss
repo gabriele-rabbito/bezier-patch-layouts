@@ -1,6 +1,49 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
+// ===== Sizes: change these numbers =====
+// 1rem = normal body text size
+$site-title-size: 2rem;
+$h1-size: 2rem;   // note title
+$h2-size: 2rem;   // section heading
+$h3-size: 2rem;   // subsection
+$h4-size: 2rem;
+$h5-size: 2rem;
+$h6-size: 2rem;
+// =======================================
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+}
+h1 { font-size: $h1-size; }
+h2 { font-size: $h2-size; }
+h3 { font-size: $h3-size; }
+h4 { font-size: $h4-size; }
+h5 { font-size: $h5-size; }
+h6 { font-size: $h6-size; }
+
+// Site title: bold, one word per line
+.page-title,
+.page-title a {
+  font-weight: 700 !important;
+  font-size: $site-title-size !important;
+}
+.page-title a {
+  display: inline-block;
+  width: min-content;
+  line-height: 0.82;
+}
+
+// Divider line below the site title
+.page-title {
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--lightgray);
+}
+
+// Search box as a capsule
+.search .search-button {
+  border-radius: 999px !important;
+}
 
 @media all and ($mobile) {
   .flex-component:has(.search) {
@@ -13,4 +56,16 @@
   .search .search-button {
     width: 100% !important;
   }
+}
+
+
+// Links inside headings use the heading's weight
+h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
+  font-weight: inherit;
+}
+
+// All titles in the same near-black as the site title
+h1, h2, h3, h4, h5, h6,
+h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
+  color: var(--secondary) !important;
 }
