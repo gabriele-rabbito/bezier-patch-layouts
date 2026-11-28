@@ -77,7 +77,7 @@ plugins:
       parseBlockReferences: true
       enableYouTubeEmbed: true
       enableVideoEmbed: true
-      foldHeadings: true
+      foldHeadings: false
       foldLists: true
     order: 40
   - source: "@quartz-community/github-flavored-markdown"
@@ -150,6 +150,8 @@ plugins:
     enabled: true
   - source: "@quartz-community/explorer"
     enabled: true
+    options:
+      title: Classification
     layout:
       position: left
       priority: 50
@@ -176,6 +178,7 @@ plugins:
     layout:
       position: beforeBody
       priority: 10
+      condition: not-index
   - source: "@quartz-community/content-meta"
     enabled: false
     layout:

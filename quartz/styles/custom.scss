@@ -138,3 +138,8 @@ hr {
   border: none !important;
   border-top: 1px solid #a3a3a3 !important;
 }
+
+// Hide the link icon next to headings (section links still work)
+a[role="anchor"] {
+  display: none !important;
+}
