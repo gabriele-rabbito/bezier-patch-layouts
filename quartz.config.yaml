@@ -192,7 +192,7 @@ plugins:
   - source: "@quartz-community/page-title"
     enabled: true
     layout:
-      position: header
+      position: left
       priority: 10
   - source: "@quartz-community/darkmode"
     enabled: false
@@ -232,7 +232,7 @@ plugins:
   - source: "@quartz-community/recent-notes"
     enabled: false
   - source: "@quartz-community/spacer"
-    enabled: true
+    enabled: false
     options: {}
     order: 25
     layout:
