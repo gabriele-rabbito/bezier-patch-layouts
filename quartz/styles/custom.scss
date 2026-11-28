@@ -21,23 +21,20 @@ h4 { font-size: $h4-size; }
 h5 { font-size: $h5-size; }
 h6 { font-size: $h6-size; }
 
-// Site title: bold, one word per line
+// Site title: bold
 .page-title,
 .page-title a {
   font-weight: 700 !important;
   font-size: $site-title-size !important;
 }
 .page-title a {
-  display: inline-block;
-  width: min-content;
-  line-height: 0.82;
 }
 
 // Divider line below the site title
 .page-title {
   padding-bottom: 0.75rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid var(--lightgray);
+  border-bottom: 1px solid #a3a3a3;
 }
 
 // Search box as a capsule
@@ -68,4 +65,76 @@ h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
 h1, h2, h3, h4, h5, h6,
 h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
   color: var(--secondary) !important;
+}
+
+// Search pop-up: plain white background instead of blur
+.search-container {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: var(--light) !important;
+}
+
+// Search pop-up: capsule-shaped input field
+.search-bar {
+  border-radius: 999px !important;
+}
+
+// Gentle shadow around the search capsule (top bar only)
+.search .search-button {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+
+// Search pop-up: gentle fade in and out
+.search-container {
+  opacity: 0;
+  transition:
+    opacity 0.2s ease-out,
+    display 0.2s allow-discrete;
+}
+.search-container .search-space {
+  transform: translateY(-8px);
+  transition: transform 0.22s ease-out;
+}
+.search-container.active {
+  opacity: 1;
+}
+.search-container.active .search-space {
+  transform: translateY(0);
+}
+@starting-style {
+  .search-container.active {
+    opacity: 0;
+  }
+  .search-container.active .search-space {
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-container,
+  .search-container .search-space {
+    transition: none;
+  }
+}
+
+// Folder pages: hide the date before each note
+.page-listing .section-li .meta {
+  display: none;
+}
+.page-listing .section-li > .section {
+  grid-template-columns: 1fr auto;
+}
+
+// Divider lines inside notes in the body-text grey
+hr {
+  background-color: var(--gray) !important;
+  border-color: var(--gray) !important;
+}
+
+// Divider lines inside notes: soft solid grey
+hr {
+  height: 0 !important;
+  background: none !important;
+  border: none !important;
+  border-top: 1px solid #a3a3a3 !important;
 }
