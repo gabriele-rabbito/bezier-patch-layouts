@@ -1263,3 +1263,429 @@ html.bpl-menu-open .bpl-library-list a {
     line-height: 1.125;
   }
 }
+
+// ===== Labels as plain text (former code labels) =====
+// Red labels: written **`G2`** in Obsidian, shown in red at the surrounding weight
+.bpl-label-red {
+  color: #FF324B !important;
+}
+
+// ===== Dateline: ==Text== opening a paragraph (AN style) =====
+// Measured on AN: 14px Bold caps in SF Pro, then " —" in Regular.
+// Source Sans 3 equivalent: 15px SemiBold, +0.04em, thinned like AN
+.center > article .bpl-dateline {
+  background: none !important;
+  padding: 0 !important;
+  color: #000 !important;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.center > article .bpl-dateline::after {
+  content: " \2014";
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+// ===== Note links: [[Note|your text]] → blue text with a chevron =====
+// system blue #007AFF; same font, size and weight as the surrounding text
+.center > article a.internal:not(.tag-link):not(.page-listing a),
+.center > article a.bpl-link {
+  color: #007AFF !important;
+  font-weight: inherit !important;
+  background: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  text-decoration: none !important;
+}
+.center > article a.internal:not(.tag-link):not(.page-listing a):hover,
+.center > article a.bpl-link:hover {
+  text-decoration: underline !important;
+}
+.center > article a.internal:not(.tag-link):not(.page-listing a)::after,
+.center > article a.bpl-link::after {
+  content: "";
+  display: inline-block;
+  width: 0.35em;
+  height: 0.6em;
+  margin-left: 0.25em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 5 8 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 6 15 12 9 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 5 8 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 6 15 12 9 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+// ===== Note links: always full colour (Quartz fades links to missing notes, like [[Library]]) =====
+.center > article a.internal.broken {
+  opacity: 1 !important;
+}
+// No hover previews of linked notes
+.popover {
+  display: none !important;
+}
+
+// ===== Library v2: icon button with a morph, "Library" in the logo's place =====
+html body .bpl-menu-label-open,
+html body .bpl-menu-label-close {
+  display: none !important;
+}
+// Menu icon → ✕: both turn a quarter; they swap halfway through the turn
+html body .bpl-menu-button::before,
+html body .bpl-menu-button::after {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  background-color: var(--secondary);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.1s linear 0.15s;
+}
+html body .bpl-menu-button::before {
+  -webkit-mask: url("./static/menuIcon.svg") center / 60% no-repeat;
+  mask: url("./static/menuIcon.svg") center / 60% no-repeat;
+  transform: rotate(0deg);
+  opacity: 1;
+}
+html body .bpl-menu-button::after {
+  -webkit-mask: url("./static/xIcon.svg") center / 55% no-repeat;
+  mask: url("./static/xIcon.svg") center / 55% no-repeat;
+  transform: rotate(-90deg);
+  opacity: 0;
+}
+html.bpl-menu-open body .bpl-menu-button::before {
+  transform: rotate(90deg);
+  opacity: 0;
+}
+html.bpl-menu-open body .bpl-menu-button::after {
+  transform: rotate(0deg);
+  opacity: 1;
+}
+// Wide layout: icon centered in the right column, middle lined up with the logo
+@media all and ($desktop) {
+  html body .bpl-menu-button {
+    width: 2rem !important;
+    height: 2rem !important;
+    top: 25px !important;
+    right: calc(max((100vw - 1500px) / 2, 0px) + 130px - 1rem) !important;
+    transform: none !important;
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+    font-size: 0 !important;
+  }
+}
+// "Library": in the logo's place, title-property style (the white page covers the logo)
+html body .bpl-library-title {
+  position: fixed;
+  z-index: 2;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  font-family: var(--headerFont);
+  font-weight: 700;
+  letter-spacing: -0.003em;
+  color: #000;
+}
+@media all and ($desktop) {
+  html body .bpl-library-title {
+    top: 24px;
+    height: 34px;
+    left: max((100vw - 1500px) / 2, 0px);
+    width: 260px;
+    justify-content: center;
+    font-size: 48px;
+    line-height: 1.08;
+  }
+}
+@media not all and ($desktop) {
+  html body .bpl-library-title {
+    top: 0;
+    left: 20px;
+    height: 56px;
+    font-size: 40px;
+    line-height: 1.1;
+  }
+  // A white strip behind the title, so the list scrolls under it
+  html body .bpl-library-inner::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: #fff;
+    z-index: 1;
+  }
+  // The Library page covers the top bar (and its logo) while open
+  html.bpl-menu-open body .page > #quartz-body .left.sidebar {
+    z-index: 800 !important;
+  }
+}
+@media all and ($mobile) {
+  html body .bpl-library-title {
+    font-size: 32px;
+    line-height: 1.125;
+  }
+}
+
+// ===== Library v2: list =====
+// Folders: greyed-out labels, not clickable
+html body .bpl-library-folder-name {
+  display: inline-block;
+  font-family: var(--bodyFont);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.17;
+  letter-spacing: 0.009em;
+  color: #86868b;
+  cursor: default;
+}
+@media not all and ($desktop) {
+  html body .bpl-library-folder-name {
+    font-size: 21px;
+    line-height: 1.19;
+  }
+}
+// Notes: always black; the current one gets a black dot on the left (carousel dot size)
+html body .bpl-library-list a,
+html body .bpl-library-list a:hover,
+html body .bpl-library-list a[aria-current="page"] {
+  position: relative;
+  color: #000 !important;
+}
+html body .bpl-library-list a:hover {
+  text-decoration: underline !important;
+}
+html body .bpl-library-list a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #000;
+}
+html.bpl-menu-open body .bpl-library-folder-name {
+  animation: bpl-library-in 0.6s cubic-bezier(0.28, 0.11, 0.32, 1) both;
+  animation-delay: calc(80ms + var(--i, 0) * 30ms);
+}
+// Breadcrumbs: folder steps are plain grey text (folder pages are off)
+.page > #quartz-body .breadcrumb-container .breadcrumb-element:not(:first-child):not(:last-child) a {
+  pointer-events: none;
+  cursor: default;
+  color: #86868b !important;
+}
+
+// ===== Contracted layout: no sideways sliding =====
+@media not all and ($desktop) {
+  // Footer divider: between the 20px margins, like the dividers in notes
+  html body .page > #quartz-body .center > hr {
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+// Nothing may make the page wider than the screen
+html,
+body {
+  overflow-x: clip;
+}
+
+// ===== Library closing: text fades first, then the white page =====
+html body .bpl-library-col {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+html.bpl-menu-open body .bpl-library-col {
+  opacity: 1;
+  transition: none;
+}
+html:not(.bpl-menu-open) body .bpl-library {
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.6, 1) 0.12s, visibility 0s linear 0.42s;
+}
+@media not all and ($desktop) {
+  // The top bar comes back on top only once the white page is gone
+  html:not(.bpl-menu-open) body .page > #quartz-body .left.sidebar {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.6, 1), z-index 0s linear 0.42s;
+  }
+}
+
+// ===== Library closing v2: the reverse of the opening =====
+@keyframes bpl-library-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+// Entries glide up and fade, last one first; "Library" leaves last
+html.bpl-menu-closing body .bpl-library-title,
+html.bpl-menu-closing body .bpl-library-list a,
+html.bpl-menu-closing body .bpl-library-folder-name {
+  animation: bpl-library-out 0.4s cubic-bezier(0.28, 0.11, 0.32, 1) both !important;
+  animation-delay: calc(min(var(--n, 0) - var(--i, 0), 15) * 20ms) !important;
+}
+// The ✕ turns back into the menu icon as the closing starts
+html.bpl-menu-open.bpl-menu-closing body .bpl-menu-button::before {
+  transform: rotate(0deg);
+  opacity: 1;
+}
+html.bpl-menu-open.bpl-menu-closing body .bpl-menu-button::after {
+  transform: rotate(-90deg);
+  opacity: 0;
+}
+// Then the white page fades (the text is already gone)
+html:not(.bpl-menu-open) body .bpl-library-col {
+  transition: none;
+}
+html:not(.bpl-menu-open) body .bpl-library {
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 0.2s;
+}
+@media not all and ($desktop) {
+  html:not(.bpl-menu-open) body .page > #quartz-body .left.sidebar {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.6, 1), z-index 0s linear 0.2s;
+  }
+}
+
+// ===== Bottom of the page: less space, and the logo stays put =====
+html body .page > #quartz-body {
+  padding-bottom: 1.778rem !important;
+}
+// Wide and medium layouts: the side columns are only as tall as their content,
+// so they stay in place to the very end of the page
+@media all and ($desktop) {
+  html body .page > #quartz-body .left.sidebar,
+  html body .page > #quartz-body .right.sidebar {
+    height: auto !important;
+  }
+}
+
+// ===== Reveal on scroll (AN style): blocks after the first image rise and fade in, once =====
+.bpl-reveal {
+  opacity: 0;
+}
+.bpl-reveal.bpl-reveal-on {
+  opacity: 1;
+  animation: bpl-reveal 0.8s cubic-bezier(0.4, 0, 0.25, 1) both;
+}
+@keyframes bpl-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(20%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// ===== Footer logo (wide layout): between the divider and the breadcrumbs =====
+.bpl-footer-logo {
+  display: none;
+}
+@media all and ($desktop) {
+  .page > #quartz-body .center > .bpl-footer-logo {
+    display: block;
+    width: 10.3rem;                         // same as the top logo
+    aspect-ratio: 777.5 / 162.2;
+    margin: 1.25rem 0 3.5rem 16.667%;       // 2rem below the divider (with its 0.75rem), 3.5rem above the breadcrumbs
+    background-color: var(--secondary) !important;
+    -webkit-mask: url("./static/websiteLogo.svg") left center / contain no-repeat;
+    mask: url("./static/websiteLogo.svg") left center / contain no-repeat;
+  }
+}
+
+// ===== Dateline dash as real text (kept by Reader mode and copy-paste) =====
+.center > article .bpl-dateline::after {
+  content: none !important;
+}
+.center > article .bpl-dateline-dash {
+  font-size: 15px;
+  font-weight: 400;
+  color: #000;
+}
+
+// ===== Under construction (property construction: true) =====
+// Fills the screen so the footer sits at the bottom edge
+// (wide: 24px above the content, 244px of footer; contracted: 80px above, 154px of footer)
+.center:has(.bpl-construction) > .page-header {
+  display: none !important;
+}
+.bpl-construction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  text-align: center;
+  min-height: calc(100dvh - 249px);
+}
+@media not all and ($desktop) {
+  .bpl-construction {
+    min-height: calc(100dvh - 215px);
+  }
+}
+// Hammer icon: same size as the menu icon
+.bpl-construction-icon {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+  background-color: var(--secondary);
+  -webkit-mask: url("./static/hammerIcon.svg") center / 60% no-repeat;
+  mask: url("./static/hammerIcon.svg") center / 60% no-repeat;
+}
+// "Page Under Construction": subtitle style, centered
+.center > article p.bpl-construction-text {
+  margin: 0 !important;
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 1.17 !important;
+  letter-spacing: 0.009em;
+  color: #000 !important;
+}
+@media not all and ($desktop) {
+  .center > article p.bpl-construction-text {
+    font-size: 21px !important;
+    line-height: 1.19 !important;
+  }
+}
+
+// ===== Under construction: circle around the hammer, "Back to Library ›" =====
+.bpl-construction-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 6rem;
+  height: 6rem;
+  box-sizing: border-box;
+  border: 1.5px solid #000;
+  border-radius: 50%;
+}
+.bpl-construction-ring .bpl-construction-icon {
+  width: 100%;
+  height: 100%;
+}
+.center > article p.bpl-construction-link,
+.center > article p.bpl-construction-link a {
+  margin: -0.25rem 0 0 !important;
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 1.17 !important;
+  letter-spacing: 0.009em;
+}
+.center > article p.bpl-construction-link a {
+  margin: 0 !important;
+}
+@media not all and ($desktop) {
+  .center > article p.bpl-construction-link,
+  .center > article p.bpl-construction-link a {
+    font-size: 21px !important;
+    line-height: 1.19 !important;
+  }
+}
+
+// ===== Footer divider: same space above it as the dividers inside notes (3rem) =====
+html body .page > #quartz-body .center > hr {
+  margin-top: 3rem !important;
+}

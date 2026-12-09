@@ -143,7 +143,7 @@ plugins:
   - source: "@quartz-community/content-page"
     enabled: true
   - source: "@quartz-community/folder-page"
-    enabled: true
+    enabled: false
     options:
       showFolderCount: false
   - source: "@quartz-community/tag-page"

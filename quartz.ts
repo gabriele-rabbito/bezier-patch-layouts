@@ -62,20 +62,20 @@ function labelSmallCaps() {
         return
       }
 
-      // Entity labels
-      node.children = node.children.flatMap((child: any) => {
-        if (child.type !== "text") return [child]
-        const out: any[] = []
-        let last = 0
-        for (const m of child.value.matchAll(KIND)) {
-          if (m.index! > last) out.push({ type: "text", value: child.value.slice(last, m.index) })
-          out.push({ type: "element", tagName: "span", properties: { className: ["label-kind"] },
-                     children: [{ type: "text", value: m[0] }] })
-          last = m.index! + m[0].length
-        }
-        if (last < child.value.length) out.push({ type: "text", value: child.value.slice(last) })
-        return out.length ? out : [child]
-      })
+      // Entity labels: plain text in the surrounding typeface, all-capital words in Title Case
+      if (!parent || typeof index !== "number") return
+      const label = text.replace(/\b([A-Z])([A-Z]+)\b/g, (_m: string, a: string, b: string) => a + b.toLowerCase())
+      if (parent.tagName === "strong" && parent.children.length === 1) {
+        parent.tagName = "span"
+        parent.properties = { className: ["bpl-label-red"] }
+      }
+      parent.children[index] = {
+        type: "element",
+        tagName: "span",
+        properties: { className: ["bpl-label"] },
+        children: [{ type: "text", value: label }],
+      }
+      return "skip"
     })
   }
 }
@@ -120,29 +120,57 @@ function formatDate(d: any): string {
   const date = d instanceof Date ? d : new Date(d.trim())
   return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
 }
-// `text` in a property becomes inline code, like in the note body
-function inlineCode(s: string): any[] {
-  return s.split(/(`[^`]+`)/).filter(Boolean).map((part) =>
-    part.length > 2 && part.startsWith("`") && part.endsWith("`")
-      ? { type: "element", tagName: "code", properties: {}, children: [{ type: "text", value: part.slice(1, -1) }] }
-      : { type: "text", value: part })
+// A property value as text; a value starting with [[…]] is read by YAML as a list, so rebuild the link
+function propText(v: any): string {
+  if (v == null) return ""
+  if (Array.isArray(v)) return v.map((x) => (Array.isArray(x) ? "[[" + x.map(propText).join(", ") + "]]" : propText(x))).join(" ")
+  return String(v)
+}
+// Note links in properties: [[Note|text]] → link to the note's page
+function slugifyName(s: string): string {
+  return s.trim().toLowerCase().replace(/&/g, "-and-").replace(/%/g, "-percent").replace(/[?#]/g, "").replace(/\s+/g, "-")
+}
+function noteHref(target: string, fromSlug: string, allSlugs: string[]): string {
+  const [name, heading] = target.split("#")
+  const want = slugifyName(name)
+  const slug = allSlugs.find((s) => s === want) || allSlugs.find((s) => s.endsWith("/" + want)) || want
+  const depth = (fromSlug.match(/\//g) || []).length
+  const anchor = heading ? "#" + slugifyName(heading) : ""
+  return (depth ? "../".repeat(depth) : "./") + slug + anchor
+}
+// `text` → inline code (then a plain label), [[Note|text]] → note link, <br> or a line break → new line
+function inlineCode(s: string, fromSlug = "", allSlugs: string[] = []): any[] {
+  return s.split(/(`[^`]+`|\[\[[^\]]+\]\]|<br\s*\/?>|\n)/i).filter(Boolean).map((part) => {
+    if (part === "\n" || /^<br\s*\/?>$/i.test(part))
+      return { type: "element", tagName: "br", properties: {}, children: [] }
+    if (part.length > 2 && part.startsWith("`") && part.endsWith("`"))
+      return { type: "element", tagName: "code", properties: {}, children: [{ type: "text", value: part.slice(1, -1) }] }
+    if (part.startsWith("[[") && part.endsWith("]]")) {
+      const [target, alias] = part.slice(2, -2).split("|")
+      return { type: "element", tagName: "a", properties: { href: noteHref(target, fromSlug, allSlugs), className: ["internal", "bpl-link"] },
+               children: [{ type: "text", value: (alias ?? target.split("#").pop() ?? target).trim() }] }
+    }
+    return { type: "text", value: part }
+  })
 }
 config.plugins.transformers.push({
   name: "ArticleHeader",
-  htmlPlugins: () => [
+  htmlPlugins: (ctx: any) => [
     () => (tree: any, file: any) => {
-      if (String(file.data.slug ?? "") === "index") return
       const fm = file.data.frontmatter ?? {}
+      const slug = String(file.data.slug ?? "")
+      if (slug === "index" && !fm.eyebrow && !fm.date && !fm.subtitle) return
+      const allSlugs: string[] = (ctx?.allSlugs ?? []).map(String)
       const el = (tag: string, cls: string, kids: any[]) =>
         ({ type: "element", tagName: tag, properties: { className: [cls] }, children: kids })
       const eyebrow: any[] = []
-      if (fm.eyebrow) eyebrow.push(el("span", "bpl-eyebrow-category", [{ type: "text", value: String(fm.eyebrow) }]))
+      if (fm.eyebrow) eyebrow.push(el("div", "bpl-eyebrow-category", [{ type: "text", value: propText(fm.eyebrow).toUpperCase() }]))
       const date = formatDate(fm.date)
-      if (date) eyebrow.push(el("span", "bpl-eyebrow-date", [{ type: "text", value: date }]))
+      if (date) eyebrow.push(el("div", "bpl-eyebrow-date", [{ type: "text", value: date }]))
       const children: any[] = []
       if (eyebrow.length) children.push(el("div", "bpl-eyebrow", eyebrow))
-      children.push(el("h1", "bpl-title", inlineCode(String(fm.title ?? file.stem ?? ""))))
-      if (fm.subtitle) children.push(el("p", "bpl-subtitle", inlineCode(String(fm.subtitle))))
+      children.push(el("h1", "bpl-title", inlineCode(propText(fm.title ?? file.stem ?? ""), slug, allSlugs)))
+      if (fm.subtitle) children.push(el("p", "bpl-subtitle", inlineCode(propText(fm.subtitle), slug, allSlugs)))
       const header = el("header", "bpl-article-header", children)
       // Same label styling and stickers as the body text
       labelSmallCaps()({ type: "root", children: [header] }, file)
@@ -165,6 +193,60 @@ config.plugins.transformers.push({
   externalResources: () => ({
     css: [{ content: "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,700&display=swap" }],
   }),
+})
+
+// Dateline: ==Text== at the start of a line becomes "TEXT —" (AN style)
+config.plugins.transformers.push({
+  name: "Dateline",
+  htmlPlugins: () => [
+    () => (tree: any) => {
+      visit(tree, "element", (node: any) => {
+        if (node.tagName !== "p") return
+        let lineStart = true
+        for (const child of node.children) {
+          if (child.type === "text" && !String(child.value).trim()) continue
+          if (child.type === "element" && child.tagName === "br") { lineStart = true; continue }
+          if (lineStart && child.type === "element") {
+            const cls = child.properties?.className ?? []
+            const classes = Array.isArray(cls) ? cls : [cls]
+            if (child.tagName === "mark" || classes.includes("text-highlight")) {
+              child.tagName = "span"
+              child.properties = { className: ["bpl-dateline"] }
+              const upper = (n: any) => { if (n.type === "text") n.value = String(n.value).toUpperCase(); (n.children || []).forEach(upper) }
+              upper(child)
+              node.children.splice(node.children.indexOf(child) + 1, 0, { type: "element", tagName: "span", properties: { className: ["bpl-dateline-dash"] }, children: [{ type: "text", value: " \u2014" }] })
+            }
+          }
+          lineStart = false
+        }
+      })
+    },
+  ],
+})
+
+// Under construction: a note with the property construction: true shows only this placeholder
+config.plugins.transformers.push({
+  name: "UnderConstruction",
+  htmlPlugins: () => [
+    () => (tree: any, file: any) => {
+      const v = file.data.frontmatter?.construction
+      if (!(v === true || String(v).toLowerCase() === "true")) return
+      const depth = (String(file.data.slug ?? "").match(/\//g) || []).length
+      const libraryHref = (depth ? "../".repeat(depth) : "./") + "library"
+      tree.children = [{
+        type: "element",
+        tagName: "div",
+        properties: { className: ["bpl-construction"] },
+        children: [
+          { type: "element", tagName: "span", properties: { className: ["bpl-construction-ring"], "aria-hidden": "true" },
+            children: [{ type: "element", tagName: "span", properties: { className: ["bpl-construction-icon"] }, children: [] }] },
+          { type: "element", tagName: "p", properties: { className: ["bpl-construction-text"] }, children: [{ type: "text", value: "Page Under Construction" }] },
+          { type: "element", tagName: "p", properties: { className: ["bpl-construction-link"] },
+            children: [{ type: "element", tagName: "a", properties: { href: libraryHref, className: ["internal", "bpl-link"] }, children: [{ type: "text", value: "Back to Library" }] }] },
+        ],
+      }]
+    },
+  ],
 })
 
 export default config
