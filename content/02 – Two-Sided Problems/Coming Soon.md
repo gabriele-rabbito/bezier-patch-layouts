@@ -1,4 +1,4 @@
 ---
-title: Upcoming Patch
+title: Coming Soon
 construction: "true"
 ---

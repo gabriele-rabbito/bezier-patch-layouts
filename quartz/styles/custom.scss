@@ -1623,7 +1623,7 @@ html body .page > #quartz-body {
 }
 @media not all and ($desktop) {
   .bpl-construction {
-    min-height: calc(100dvh - 215px);
+    min-height: calc(100dvh - 321px);
   }
 }
 // Hammer icon: same size as the menu icon
@@ -1688,4 +1688,47 @@ html body .page > #quartz-body {
 // ===== Footer divider: same space above it as the dividers inside notes (3rem) =====
 html body .page > #quartz-body .center > hr {
   margin-top: 3rem !important;
+}
+
+// ===== Wide layout in smaller windows (1000–1199px): side columns 200px =====
+@media (min-width: 1000px) and (max-width: 1199px) {
+  html body .page > #quartz-body {
+    grid-template-columns: 200px minmax(0, 1fr) 200px !important;
+  }
+  html body .page > #quartz-body .sidebar {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  // Menu icon: centered in the 200px right column
+  html body .bpl-menu-button {
+    right: calc(100px - 1rem) !important;
+  }
+  // "Library": centered in the 200px left column, where the logo is
+  html body .bpl-library-title {
+    left: 0;
+    width: 200px;
+  }
+  html body .bpl-library-inner {
+    grid-template-columns: 200px minmax(0, 1fr) 200px;
+  }
+}
+
+// ===== Page width: always up to 1500px =====
+// Quartz derives it from the desktop breakpoint (+300px); the breakpoint is now 1000px,
+// so restate the original 1500px
+html body .page {
+  max-width: 1500px !important;
+}
+
+// ===== Footer logo in the contracted layout too =====
+@media not all and ($desktop) {
+  html body .page > #quartz-body .center > .bpl-footer-logo {
+    display: block;
+    width: 9rem;                            // same as the logo in the top bar
+    aspect-ratio: 777.5 / 162.2;
+    margin: 1.25rem 20px 3.5rem;
+    background-color: var(--secondary) !important;
+    -webkit-mask: url("./static/websiteLogo.svg") left center / contain no-repeat;
+    mask: url("./static/websiteLogo.svg") left center / contain no-repeat;
+  }
 }
