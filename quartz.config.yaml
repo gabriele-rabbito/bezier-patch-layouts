@@ -16,9 +16,9 @@ configuration:
     fontOrigin: googleFonts
     cdnCaching: true
     typography:
-      header: Source Sans Pro
-      body: Source Sans Pro
-      code: IBM Plex Mono
+      header: Source Sans 3
+      body: Source Sans 3
+      code: Source Code Pro
     colors:
       lightMode:
         light: "#ffffff"
@@ -84,7 +84,7 @@ plugins:
     enabled: true
     order: 30
   - source: "@quartz-community/table-of-contents"
-    enabled: true
+    enabled: false
     order: 50
     layout:
       position: right
@@ -161,7 +161,7 @@ plugins:
       position: right
       priority: 10
   - source: "@quartz-community/search"
-    enabled: true
+    enabled: false
     layout:
       position: left
       priority: 20

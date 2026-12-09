@@ -279,7 +279,7 @@ a[role="anchor"] {
 
 // Logo: left-aligned, as wide as the search capsule (wide view)
 .page-title a {
-  max-width: 14rem;
+  max-width: 10.3rem;
   -webkit-mask-position: left center;
   mask-position: left center;
 }
@@ -311,12 +311,955 @@ a[role="anchor"] {
 }
 
 
-// Central content column: 15% narrower on each side (wide view only).
-// border-box keeps the column's total width, so the padding goes inside.
+
+// ===== Space at the top of the page (wide and medium layouts) =====
+// Quartz default: 6rem above the left column, right column and page title.
+// All three share the same value, so they stay aligned.
 @media not all and ($mobile) {
-  .center {
+  .page > #quartz-body .sidebar {
+    padding-top: 1.5rem !important;
+  }
+  .page > #quartz-body .page-header {
+    margin-top: 1.5rem !important;
+  }
+}
+
+// ===== AN-style layout (wide and medium layouts) =====
+// Side columns 260px (Quartz default: 320px), so the content area grows
+@media all and ($desktop) {
+  .page > #quartz-body {
+    grid-template-columns: 260px minmax(0, 1fr) 260px !important;
+  }
+}
+@media all and ($tablet) {
+  .page > #quartz-body {
+    grid-template-columns: 260px minmax(0, 1fr) !important;
+  }
+}
+@media not all and ($mobile) {
+  .page > #quartz-body .sidebar {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+  // Text column: the middle two-thirds of the content area
+  .page > #quartz-body .page-header,
+  .page > #quartz-body .center > article,
+  .page > #quartz-body .page-footer {
     box-sizing: border-box !important;
-    padding-left: 15% !important;
-    padding-right: 15% !important;
+    padding-left: 16.667% !important;
+    padding-right: 16.667% !important;
+  }
+  // Images: 1.5 times the text width (the whole content area), centered
+  .page > #quartz-body .center > article .image-embed img {
+    width: 150% !important;
+    max-width: none !important;
+    margin-left: -25% !important;
+    height: auto;
+  }
+}
+
+// ===== Body text in the main content column =====
+// Source Sans 3 at weight 360, pure black. 19px (AN's size);
+// line height 1.42 matches AN's 27px on 19px
+.center > article :is(p, li, td, th, dd, dt, blockquote) {
+  color: #000 !important;
+  font-weight: 360;
+  font-size: 19px;
+  line-height: 1.42;
+}
+// Narrow view: 17px, as AN does on small screens
+@media all and ($mobile) {
+  .center > article :is(p, li, td, th, dd, dt, blockquote) {
+    font-size: 17px;
+    line-height: 1.47;
+  }
+}
+
+// Font names with quotes: "Source Sans 3" contains a word starting with a digit,
+// which CSS only accepts in quotes (Quartz writes the names without them)
+:root {
+  --headerFont: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --bodyFont: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif !important;
+}
+
+// ===== Code text: Source Code Pro, plain, no grey background =====
+code {
+  font-weight: 400;
+}
+:not(pre) > code {
+  background: none !important;
+  padding: 0 !important;
+  border: none !important;
+}
+pre {
+  background: none !important;
+}
+
+// ===== Entity labels (view descriptions) =====
+// Category word (PATCH, EDGE, VIEW…, the P of P1) smaller than the identifier.
+// 0.736em = x-height / cap height of Source Code Pro, so PATCH lines up with α
+code .label-kind {
+  font-size: 0.736em;
+  font-weight: 500;
+}
+
+// Continuity labels and curvature graphs: red code, matching the views' accent
+// Markdown: **`G2`**
+strong > code {
+  color: #FF324B !important;
+  font-weight: 400 !important;
+}
+
+// ===== Control point stickers (links to "Arrows and Crossed Squares") =====
+// Drawn as the SVGs are (white rounded rectangle, black icon), sitting in the
+// line of text; a very soft shadow follows the sticker's outline on white pages
+.cp-sticker {
+  display: inline-block;
+  height: 1.3em;
+  vertical-align: -0.3em;
+  background: no-repeat center / contain;
+  filter:
+    drop-shadow(0 0.5px 1px rgba(0, 0, 0, 0.18))
+    drop-shadow(0 1px 3px rgba(0, 0, 0, 0.08));
+  transition: transform 0.15s ease-out;
+}
+.cp-sticker:hover {
+  transform: translateY(-1px);
+}
+.cp-arrow {
+  aspect-ratio: 452 / 200;
+  background-image: url("./static/arrow-sticker.svg");
+}
+.cp-crossed-square {
+  aspect-ratio: 200 / 199;
+  background-image: url("./static/crossed-square-sticker.svg");
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-sticker {
+    transition: none;
+  }
+}
+
+// ===== Menu overlay (wide and medium layouts) =====
+.bpl-menu-button {
+  display: none;
+}
+@media not all and ($mobile) {
+  // Menu button: top right, iPhone size (2.5rem, icon at 60%)
+  .bpl-menu-button {
+    display: block;
+    position: fixed;
+    top: 1.5rem;
+    right: 1.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    z-index: 1000;
+  }
+  .bpl-menu-button::before,
+  .bpl-menu-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--secondary);
+    transition: opacity 0.2s ease-out;
+  }
+  .bpl-menu-button::before {
+    -webkit-mask: url("./static/menuIcon.svg") no-repeat center / 60%;
+    mask: url("./static/menuIcon.svg") no-repeat center / 60%;
+  }
+  .bpl-menu-button::after {
+    -webkit-mask: url("./static/xIcon.svg") no-repeat center / 55%;
+    mask: url("./static/xIcon.svg") no-repeat center / 55%;
+    opacity: 0;
+  }
+  html.bpl-menu-open .bpl-menu-button::before {
+    opacity: 0;
+  }
+  html.bpl-menu-open .bpl-menu-button::after {
+    opacity: 1;
+  }
+
+  // Closed: the left column shows only the logo
+  html:not(.bpl-menu-open) .left.sidebar > :not(.page-title) {
+    display: none !important;
+  }
+
+  // Open: the left column becomes a full-screen white overlay
+  @keyframes bpl-menu-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  html.bpl-menu-open .left.sidebar {
+    position: fixed !important;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 900;
+    background: var(--light);
+    overflow-y: auto;
+    animation: bpl-menu-fade 0.2s ease-out;
+  }
+  html.bpl-menu-open .left.sidebar > * {
+    max-width: 22rem;
+  }
+  html.bpl-menu-open .page-title {
+    margin-bottom: 3rem !important;
+  }
+  html.bpl-menu-open body {
+    overflow: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bpl-menu-button::before,
+  .bpl-menu-button::after {
+    transition: none;
+  }
+  html.bpl-menu-open .left.sidebar {
+    animation: none;
+  }
+}
+
+// Images: reserve their space before they load (all views are 4:3),
+// so the text doesn't jump while scrolling. "auto" switches to the image's
+// real proportions once it has loaded, so a non-4:3 image is never distorted.
+.center > article .image-embed img {
+  aspect-ratio: auto 4 / 3;
+}
+
+// ===== Bottom of the page: separator, breadcrumbs, empty space =====
+@media not all and ($mobile) {
+  // Separator after the note and breadcrumbs: aligned with the text column
+  .page > #quartz-body .center > hr {
+    margin-left: 16.667% !important;
+    margin-right: 16.667% !important;
+  }
+  .page > #quartz-body .breadcrumb-container {
+    box-sizing: border-box;
+    padding-left: 16.667% !important;
+    padding-right: 16.667% !important;
+  }
+}
+// Breadcrumbs close to the separator
+.page > #quartz-body .center > hr {
+  margin-bottom: 0.75rem !important;
+}
+.page > #quartz-body .page-footer {
+  margin-top: 0 !important;
+}
+.page > #quartz-body .breadcrumb-container {
+  margin-top: 0 !important;
+}
+// Lots of empty space at the bottom of every page (home page included)
+.page > #quartz-body {
+  padding-bottom: 10rem !important;
+}
+
+// Separator after the note: as wide as the text block, centered
+// (Quartz sets width: 100%, which pushed it right instead of narrowing it)
+@media not all and ($mobile) {
+  .page > #quartz-body .center > hr {
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+/* Web images link to the full-res original */
+a.bpl-full-res { cursor: zoom-in; background: none !important; text-decoration: none; }
+
+// ===== Article header (AN style) =====
+// Eyebrow (type + date), title and subtitle from the note's Properties.
+// Quartz's own title is hidden on pages that have this header.
+.center:has(.bpl-article-header) > .page-header {
+  display: none !important;
+}
+@media not all and ($mobile) {
+  .center > article .bpl-article-header {
+    margin-top: 1.5rem;
+  }
+}
+.center > article .bpl-article-header {
+  margin-bottom: 3.5rem;
+}
+.bpl-eyebrow {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+.bpl-eyebrow-category {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.333;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6e6e73;
+}
+.bpl-eyebrow-date {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.286;
+  letter-spacing: 0.02em;
+  color: #6e6e73;
+}
+.bpl-eyebrow {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.center > article h1.bpl-title {
+  margin: 0 !important;
+  font-size: 48px !important;
+  line-height: 1.08 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.003em;
+  color: #000 !important;
+}
+.center > article p.bpl-subtitle {
+  margin: 20px 0 0 !important;
+  font-size: 24px !important;
+  line-height: 1.17 !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.009em;
+  color: #000 !important;
+}
+@media all and ($tablet) {
+  .center > article h1.bpl-title {
+    font-size: 40px !important;
+    line-height: 1.1 !important;
+  }
+  .center > article p.bpl-subtitle {
+    margin-top: 16px !important;
+    font-size: 21px !important;
+    line-height: 1.19 !important;
+  }
+}
+@media all and ($mobile) {
+  .center > article h1.bpl-title {
+    font-size: 32px !important;
+    line-height: 1.125 !important;
+    letter-spacing: 0.004em;
+  }
+  .center > article p.bpl-subtitle {
+    margin-top: 16px !important;
+    font-size: 21px !important;
+    line-height: 1.19 !important;
+  }
+}
+
+// ===== Code labels: more separation from the surrounding text =====
+// Values in em, so they scale with the text (body and subtitle alike)
+:not(pre) > code {
+  letter-spacing: 0.2em;
+  margin: 0 0.2em 0 0.4em;
+}
+
+// ===== Stickers: breathing room on each side =====
+.cp-sticker {
+  margin: 0 0.3em;
+}
+
+// ===== Dividers inside notes (--- in Obsidian): room above and below =====
+.center > article hr {
+  margin: 3rem 0 !important;
+}
+
+// ===== Logo centered in the left column (wide and medium layouts) =====
+@media not all and ($mobile) {
+  .left.sidebar .page-title a {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+// ===== Breadcrumbs: same look as the body text =====
+.page > #quartz-body .breadcrumb-container,
+.page > #quartz-body .breadcrumb-container a,
+.page > #quartz-body .breadcrumb-container p {
+  font-size: 19px !important;
+  font-weight: 360 !important;
+  line-height: 1.42 !important;
+}
+.page > #quartz-body .breadcrumb-container a {
+  color: #000 !important;
+}
+@media all and ($mobile) {
+  .page > #quartz-body .breadcrumb-container,
+  .page > #quartz-body .breadcrumb-container a,
+  .page > #quartz-body .breadcrumb-container p {
+    font-size: 17px !important;
+    line-height: 1.47 !important;
+  }
+}
+
+// ===== Breadcrumb separators: thin chevron, like the folder arrows =====
+.page > #quartz-body .breadcrumb-container p {
+  font-size: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 10px !important;
+}
+.page > #quartz-body .breadcrumb-container p::before {
+  content: "";
+  width: 7px;
+  height: 12px;
+  background: #2b2b2b;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 5 8 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 6 15 12 9 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 5 8 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 6 15 12 9 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+// ===== Stickers: explicit widths, so every browser keeps their proportions =====
+// height 1.3em × (viewBox width / height)
+.cp-arrow {
+  width: 2.938em;          // 1.3 × 452 / 200
+}
+.cp-crossed-square {
+  width: 1.3065em;         // 1.3 × 200 / 199
+}
+.cp-sticker {
+  flex: none;
+  background-size: 100% 100%;
+}
+
+// ===== Stickers: slightly darker shadow =====
+.cp-sticker {
+  filter:
+    drop-shadow(0 0.5px 1px rgba(0, 0, 0, 0.26))
+    drop-shadow(0 1px 3px rgba(0, 0, 0, 0.12));
+}
+
+// ===== Stickers: light from the upper left =====
+// 1) hairline outline on every side (keeps the top and left edges visible)
+// 2) short contact shadow toward the lower right
+.cp-sticker {
+  filter:
+    drop-shadow(1px 0 0 rgba(0, 0, 0, 0.5))
+    drop-shadow(-1px 0 0 rgba(0, 0, 0, 0.5))
+    drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5))
+    drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.5));
+}
+
+// ===== Menu button: smaller, centered in the right column =====
+@media not all and ($mobile) {
+  .bpl-menu-button {
+    width: 2rem !important;
+    height: 2rem !important;
+  }
+}
+// Wide layout: center of the right column (260px wide, at the right edge
+// of the page, which is at most 1500px wide and centered in the window)
+@media all and ($desktop) {
+  .bpl-menu-button {
+    right: calc(max((100vw - 1500px) / 2, 0px) + 130px - 1rem) !important;
+  }
+}
+
+// ===== Stickers: no CSS shadow (the outline is drawn in the SVG files) =====
+.cp-sticker {
+  filter: none;
+}
+
+// ===== Code labels in the subtitle: one step heavier, to match its Medium weight =====
+.center > article p.bpl-subtitle code {
+  font-weight: 600 !important;
+}
+.center > article p.bpl-subtitle code .label-kind {
+  font-weight: 700 !important;
+}
+
+// ===== Code: pure black, like the body text (red labels keep their red) =====
+code {
+  color: #000 !important;
+}
+
+// ===== Carousel (> [!carousel] callout in Obsidian) =====
+.bpl-carousel {
+  margin: 2rem 0;
+}
+@media not all and ($mobile) {
+  .center > article .bpl-carousel {
+    width: 150%;
+    margin-left: -25%;
+  }
+}
+.bpl-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.bpl-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.bpl-carousel-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+.bpl-carousel-slide a {
+  display: block;
+  background: none !important;
+}
+.bpl-carousel-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 4 / 3;
+  margin: 0;
+}
+.bpl-carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+.bpl-carousel-prev,
+.bpl-carousel-next {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f5f5f7;
+  cursor: pointer;
+}
+.bpl-carousel-prev::before,
+.bpl-carousel-next::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 7px;
+  height: 12px;
+  background: #2b2b2b;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 5 8 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 6 15 12 9 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 5 8 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 6 15 12 9 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.bpl-carousel-prev::before {
+  transform: scaleX(-1);
+}
+.bpl-carousel-prev:disabled,
+.bpl-carousel-next:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.bpl-carousel-dots {
+  display: flex;
+  gap: 10px;
+}
+.bpl-carousel-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #d2d2d7;
+  cursor: pointer;
+}
+.bpl-carousel-dots button.is-current {
+  background: #000;
+}
+
+// ===== Carousel arrows: beside the image, bigger (AN style) =====
+.bpl-carousel {
+  position: relative;
+}
+.bpl-carousel-prev,
+.bpl-carousel-next {
+  position: absolute !important;
+  top: calc(50% - 14px);            // middle of the image (the dots row is 28px)
+  transform: translateY(-50%);
+  width: 44px !important;
+  height: 44px !important;
+  z-index: 2;
+  transition: background-color 0.15s ease-out;
+}
+.bpl-carousel-prev:not(:disabled):hover,
+.bpl-carousel-next:not(:disabled):hover {
+  background: #e8e8ed;
+}
+.bpl-carousel-prev::before,
+.bpl-carousel-next::before {
+  width: 9px !important;
+  height: 16px !important;
+}
+// Wide layout: outside the image, in the side columns
+@media all and ($desktop) {
+  .bpl-carousel-prev { left: -68px; }
+  .bpl-carousel-next { right: -68px; }
+}
+// Medium and narrow: no room beside the image, so just inside its edges
+@media not all and ($desktop) {
+  .bpl-carousel-prev { left: 12px; }
+  .bpl-carousel-next { right: 12px; }
+  .bpl-carousel-prev,
+  .bpl-carousel-next {
+    background: rgba(255, 255, 255, 0.92);
+  }
+}
+
+// ===== Carousel arrows: bigger buttons, bolder chevrons =====
+.bpl-carousel-prev,
+.bpl-carousel-next {
+  width: 52px !important;
+  height: 52px !important;
+}
+.bpl-carousel-prev::before,
+.bpl-carousel-next::before {
+  width: 11px !important;
+  height: 18px !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='7.5 4.5 9 15' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 6 15 12 9 18'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='7.5 4.5 9 15' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 6 15 12 9 18'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+@media all and ($desktop) {
+  .bpl-carousel-prev { left: -76px !important; }
+  .bpl-carousel-next { right: -76px !important; }
+}
+
+// ===== Carousel dots: a little bigger, more spaced =====
+.bpl-carousel-dots {
+  gap: 14px;
+}
+.bpl-carousel-dots button {
+  width: 9px;
+  height: 9px;
+}
+
+// ===== Menu button: the word "Library" in the wide layout only =====
+// (Source Serif 4 Bold, subtitle size; medium and narrow layouts keep the icon)
+.bpl-menu-label-open,
+.bpl-menu-label-close {
+  display: none;
+}
+@media all and ($desktop) {
+  .bpl-menu-button::before,
+  .bpl-menu-button::after {
+    display: none !important;
+  }
+  .bpl-menu-button {
+    width: auto !important;
+    height: auto !important;
+    top: 29px !important;             // middle lined up with the logo's
+    right: calc(max((100vw - 1500px) / 2, 0px) + 130px) !important;
+    transform: translateX(50%);       // centered in the right column
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    font-family: "Source Serif 4", Georgia, serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1;
+    color: #000;
+    cursor: pointer;
+  }
+  html:not(.bpl-menu-open) .bpl-menu-label-open,
+  html.bpl-menu-open .bpl-menu-label-close {
+    display: inline;
+  }
+}
+
+// ===== "‹ Library": the serif font's own chevron before the word =====
+.bpl-menu-label-open::before {
+  content: "\203A";                  /* › */
+  margin-right: 0.25em;
+}
+
+// ===== Library page (wide layout): opens from "› Library" =====
+.bpl-library {
+  display: none;
+}
+@media all and ($desktop) {
+  // The old sidebar overlay stays for the medium layout only
+  html.bpl-menu-open .left.sidebar {
+    position: sticky !important;
+    inset: auto !important;
+    top: 0 !important;
+    width: auto !important;
+    height: 100vh !important;
+    z-index: 1 !important;
+    background: none !important;
+    animation: none !important;
+    overflow-y: visible !important;
+  }
+  html.bpl-menu-open .left.sidebar > :not(.page-title) {
+    display: none !important;
+  }
+  html.bpl-menu-open .left.sidebar > * {
+    max-width: none !important;
+  }
+  html.bpl-menu-open .page-title {
+    margin-bottom: 8.75rem !important;
+  }
+
+  .bpl-library {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    overflow-y: auto;
+    background: #fff;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 0.3s;
+  }
+  html.bpl-menu-open .bpl-library {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s;
+  }
+  // Same columns as the page, so the title lines up with the text column
+  .bpl-library-inner {
+    max-width: 1500px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr) 260px;
+  }
+  .bpl-library-col {
+    grid-column: 2;
+    box-sizing: border-box;
+    padding: 6rem 16.667% 8rem;
+  }
+}
+.bpl-library-title {
+  margin: 0 0 2.5rem;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 1.08;
+  letter-spacing: -0.003em;
+  color: #000;
+}
+.bpl-library-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bpl-library-list ul ul {
+  margin-top: 0.6em;
+  padding-left: 1.25em;
+}
+.bpl-library-list li {
+  margin: 0 0 0.6em;
+}
+.bpl-library-list li.bpl-library-folder {
+  margin-bottom: 1.4em;
+}
+.bpl-library-list a {
+  display: inline-block;
+  font-family: var(--bodyFont);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.17;
+  letter-spacing: 0.009em;
+  color: #000 !important;
+  background: none !important;
+  text-decoration: none;
+  transition: color 0.15s ease-out;
+}
+.bpl-library-list a:hover,
+.bpl-library-list a[aria-current="page"] {
+  color: #6e6e73 !important;
+}
+// Entrance: title and entries glide in from slightly above, one after another
+html.bpl-menu-open .bpl-library-title,
+html.bpl-menu-open .bpl-library-list a {
+  animation: bpl-library-in 0.6s cubic-bezier(0.28, 0.11, 0.32, 1) both;
+  animation-delay: calc(80ms + var(--i, 0) * 30ms);
+}
+@keyframes bpl-library-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bpl-library,
+  html.bpl-menu-open .bpl-library {
+    transition: none;
+  }
+  html.bpl-menu-open .bpl-library-title,
+  html.bpl-menu-open .bpl-library-list a {
+    animation: none;
+  }
+}
+
+// ===== Contracted layout (below 1200px): top bar, full-width text and images =====
+@media not all and ($desktop) {
+  // One column, no side padding (images go edge to edge), room for the bar
+  html body .page > #quartz-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "grid-sidebar-left" "grid-header" "grid-center" "grid-sidebar-right" "grid-footer" !important;
+    padding: 56px 0 10rem !important;
+    column-gap: 0 !important;
+  }
+  // Top bar: white, full width, logo on the left
+  html body .page > #quartz-body .left.sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: auto !important;
+    height: 56px !important;
+    z-index: 950 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 0 20px !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    box-sizing: border-box !important;
+    background: #fff !important;
+    overflow: visible !important;
+    animation: none !important;
+    transform: translateY(0);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  html.bpl-bar-hidden body .page > #quartz-body .left.sidebar {
+    transform: translateY(-100%);
+  }
+  html body .page > #quartz-body .left.sidebar > :not(.page-title) {
+    display: none !important;
+  }
+  html body .page > #quartz-body .left.sidebar .page-title {
+    margin: 0 !important;
+    padding: 0 !important;
+    order: 0 !important;
+    flex: none !important;
+    max-width: none !important;
+  }
+  html body .page > #quartz-body .left.sidebar .page-title a {
+    display: block !important;
+    margin: 0 !important;
+    width: 9rem !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 777.5 / 162.2 !important;
+    -webkit-mask-position: left center !important;
+    mask-position: left center !important;
+  }
+  // Menu icon on the right of the bar (cross-fades to the ✕ when open)
+  html body .bpl-menu-button {
+    display: block !important;
+    position: fixed !important;
+    top: 12px !important;
+    right: 20px !important;
+    left: auto !important;
+    width: 2rem !important;
+    height: 2rem !important;
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+    z-index: 1000 !important;
+    cursor: pointer;
+    transform: translateY(0) !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  html body .bpl-menu-button::before,
+  html body .bpl-menu-button::after {
+    content: "";
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    background-color: var(--secondary);
+    transition: opacity 0.2s ease-out;
+  }
+  html body .bpl-menu-button::before {
+    -webkit-mask: url("./static/menuIcon.svg") center / 60% no-repeat;
+    mask: url("./static/menuIcon.svg") center / 60% no-repeat;
+  }
+  html body .bpl-menu-button::after {
+    opacity: 0;
+    -webkit-mask: url("./static/xIcon.svg") center / 55% no-repeat;
+    mask: url("./static/xIcon.svg") center / 55% no-repeat;
+  }
+  html.bpl-menu-open body .bpl-menu-button::before { opacity: 0; }
+  html.bpl-menu-open body .bpl-menu-button::after { opacity: 1; }
+  html.bpl-bar-hidden body .bpl-menu-button {
+    transform: translateY(-56px) !important;
+  }
+  // The bar never hides while the Library is open
+  html.bpl-menu-open body .page > #quartz-body .left.sidebar {
+    transform: translateY(0) !important;
+  }
+  html.bpl-menu-open body .bpl-menu-button {
+    transform: translateY(0) !important;
+  }
+  // Text, titles and breadcrumbs: full width, 20px padding
+  html body .page > #quartz-body .page-header,
+  html body .page > #quartz-body .center > article,
+  html body .page > #quartz-body .page-footer,
+  html body .page > #quartz-body .breadcrumb-container {
+    box-sizing: border-box !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+  html body .page > #quartz-body .center > hr {
+    margin-left: 20px !important;
+    margin-right: 20px !important;
+  }
+  html body .center > article .bpl-article-header {
+    margin-top: 1.5rem !important;
+  }
+  // Images and carousels: edge to edge
+  html body .page > #quartz-body .center > article .image-embed img {
+    display: block !important;
+    width: calc(100% + 40px) !important;
+    max-width: none !important;
+    margin-left: -20px !important;
+    margin-right: -20px !important;
+  }
+  html body .center > article .bpl-carousel {
+    width: calc(100% + 40px) !important;
+    margin-left: -20px !important;
+  }
+  // Carousels: dots and swipe only
+  html body .bpl-carousel-prev,
+  html body .bpl-carousel-next {
+    display: none !important;
+  }
+}
+
+// ===== Library page, contracted layout: one column under the bar =====
+@media not all and ($desktop) {
+  html body .bpl-library {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    overflow-y: auto;
+    background: #fff;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 0.3s;
+  }
+  html.bpl-menu-open body .bpl-library {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s;
+  }
+  html body .bpl-library-col {
+    padding: calc(56px + 2rem) 20px 6rem;
+  }
+  html body .bpl-library-title {
+    font-size: 40px;
+    line-height: 1.1;
+  }
+  html body .bpl-library-list a {
+    font-size: 21px;
+    line-height: 1.19;
+  }
+}
+@media all and ($mobile) {
+  html body .bpl-library-title {
+    font-size: 32px;
+    line-height: 1.125;
   }
 }
