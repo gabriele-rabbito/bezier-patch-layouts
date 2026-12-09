@@ -1,7 +1,7 @@
 ---
 eyebrow: READING IMAGES
 date: December 7, 2026
-title: Arrows and Crossed Squares
+title: Arrows and <br> Crossed Squares
 subtitle: Refining a control point cage means balancing the flow of its points against the continuity along its edges. This article introduces arrows and crossed squares, the two symbols the diagrams use to keep that balance in check, and explains how to read them on patches, blend curves, and plain curves.
 tags:
   - stickers

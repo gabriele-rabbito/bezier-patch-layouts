@@ -15,4 +15,6 @@ subtitle: An open, structured collection of guides to Bézier surface modeling i
 
 ---
 
-==Library== The collection gathers knowledge from online forums, discussions, and videos, and classifies every scenario within a structured list. It contains patch layouts of archetypical shapes, intended to serve as guide examples of how to create three-dimensional models whose geometries conflict with the inherent limitations of a system based on four-sided surfaces. Archetypical shapes are therefore grouped by the problems digital sculptors face when creating specific forms that untrimmed Bézier surfaces alone cannot represent without resorting to singularities or degenerate patches. [[Library|Browse Library]]
+==Library== The collection gathers knowledge from online forums, discussions, and videos, and classifies every scenario within a structured list. It contains patch layouts of archetypical shapes, intended to serve as guide examples of how to create three-dimensional models whose geometries conflict with the inherent limitations of a system based on four-sided surfaces. Archetypical shapes are therefore grouped by the problems digital sculptors face when creating specific forms that untrimmed Bézier surfaces alone cannot represent without resorting to singularities or degenerate patches. 
+
+[[Library|Browse Library]]

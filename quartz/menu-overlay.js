@@ -16,7 +16,7 @@
     return indexPromise
   }
   // "01 – Name" → "Name": the number only sets the order
-  const stripOrder = (s) => String(s).replace(/^\d+\s*[-\u2013\u2014._)]?\s*/, "")
+  const stripOrder = (s) => String(s).replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ").trim().replace(/^\d+\s*[-\u2013\u2014._)]?\s*/, "")
   const byKey = (a, b) => a.key.localeCompare(b.key, undefined, { numeric: true, sensitivity: "base" })
 
   function buildTree(index) {
@@ -140,6 +140,7 @@
   function setup() {
     ensureOverlay()
     tidyBreadcrumbs()
+    document.title = document.title.replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ")
     footerLogo()
     linkStickers()
     if (document.querySelector(".bpl-menu-button")) return
