@@ -3,6 +3,7 @@ eyebrow: PATCH LAYOUT
 title: Boat Hull
 date: December 8, 2026
 subtitle: The boat hull is a symmetric patch layout. Nearly half of it is formed by `PATCH α` (lateral surface) together with `PATCH γ/A` and `PATCH γ/B` (corner patches at the bow), all mirrored across the lengthwise symmetry plane, while `PATCH β`, a blend running from `PATCH α` to its mirrored counterpart, completes the layout.
+preview: "[[boat-hull-overview-3.png]]"
 ---
 
 >[!carousel]

@@ -39,6 +39,21 @@ function stickerHref(slug: string) {
 // with the space after them, and the P of control point labels (only when digits
 // follow it), so custom.scss can shrink them (.label-kind)
 const KIND = /\(MIRRORED\)|\b(?:(?:CURVATURE|GRAPH|SYMMETRY|PLANES?|ISOCURVE|EXTRUSION|PATCH|CURVE|EDGE|CONNECTION|VIEW)\b ?|P(?=\d+\b))/g
+// Keep a sticker together with the brackets and punctuation touching it (no lone "(" or ")" at a line break)
+function glueSticker(parent: any, index: number) {
+  const prev = parent.children[index - 1]
+  const next = parent.children[index + 1]
+  const before = prev?.type === "text" ? (String(prev.value).match(/[(\[]+$/) ?? [""])[0] : ""
+  const after = next?.type === "text" ? (String(next.value).match(/^[)\]]*[.,;:!?]*/) ?? [""])[0] : ""
+  if (!before && !after) return
+  if (before) prev.value = String(prev.value).slice(0, -before.length)
+  if (after) next.value = String(next.value).slice(after.length)
+  const kids: any[] = []
+  if (before) kids.push({ type: "text", value: before })
+  kids.push(parent.children[index])
+  if (after) kids.push({ type: "text", value: after })
+  parent.children[index] = { type: "element", tagName: "span", properties: { className: ["bpl-nowrap"] }, children: kids }
+}
 function labelSmallCaps() {
   return (tree: any, file: any) => {
     visit(tree, "element", (node: any, index: any, parent: any) => {
@@ -59,6 +74,7 @@ function labelSmallCaps() {
           },
           children: [],
         }
+        glueSticker(parent, index)
         return
       }
 
@@ -245,6 +261,40 @@ config.plugins.transformers.push({
             children: [{ type: "element", tagName: "a", properties: { href: libraryHref, className: ["internal", "bpl-link"] }, children: [{ type: "text", value: "Back to Library" }] }] },
         ],
       }]
+    },
+  ],
+})
+
+// Clean titles (no <br>, no markup) for everything except the page's own header:
+// browser tab, Library, breadcrumbs, search and link previews. The subtitle becomes the preview text.
+config.plugins.transformers.push({
+  name: "CleanTitles",
+  htmlPlugins: () => [
+    () => (_tree: any, file: any) => {
+      const fm = file.data.frontmatter
+      if (!fm) return
+      const clean = (s: any) => propText(s)
+        .replace(/<br\s*\/?>/gi, " ")
+        .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
+        .replace(/\[\[([^\]]+)\]\]/g, (_m: string, t: string) => t.split("#").pop() ?? t)
+        .replace(/`([^`]+)`/g, (_m: string, t: string) => t.replace(/\b([A-Z])([A-Z]+)\b/g, (_n: string, a: string, b: string) => a + b.toLowerCase()))
+        .replace(/\s+/g, " ")
+        .trim()
+      // Shared-link preview: the image named in the "preview" property, otherwise the site's default
+      if (fm.preview) {
+        const raw = propText(fm.preview).replace(/^!?\[\[|\]\]$/g, "").split("|")[0].trim()
+        const name = (raw.split("/").pop() ?? raw).replace(/ /g, "-").replace(/\.png$/i, "")
+        fm.socialImage = "preview/" + name + ".jpg"
+      } else if (!fm.socialImage) {
+        fm.socialImage = "og-image.png"
+      }
+      if (fm.title) fm.title = clean(fm.title)
+      if (fm.subtitle) fm.subtitle = clean(fm.subtitle)
+      const description = fm.description ? clean(fm.description) : fm.subtitle
+      if (description) {
+        fm.description = description
+        file.data.description = description
+      }
     },
   ],
 })

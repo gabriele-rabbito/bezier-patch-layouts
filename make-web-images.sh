@@ -1,10 +1,11 @@
 #!/bin/sh
-# Rebuilds the site's web-size image copies from content/assets.
-# Always starts from an empty folder, so it mirrors assets exactly.
+# Rebuilds the site's image copies from content/assets (always from scratch, so they mirror assets exactly):
+#   quartz/static/web/      2080 px wide PNGs shown on the pages
+#   quartz/static/preview/  1200 px JPEGs for shared-link previews (small enough for WhatsApp)
 set -e
 cd "$(dirname "$0")"
-rm -rf quartz/static/web
-mkdir -p quartz/static/web
+rm -rf quartz/static/web quartz/static/preview
+mkdir -p quartz/static/web quartz/static/preview
 for f in content/assets/*.png; do
   [ -e "$f" ] || continue
   name=$(basename "$f" | tr ' ' '-')
@@ -14,5 +15,7 @@ for f in content/assets/*.png; do
   else
     cp "$f" "quartz/static/web/$name"
   fi
+  sips -s format jpeg -s formatOptions 80 -Z 1200 "$f" --out "quartz/static/preview/${name%.png}.jpg" >/dev/null
 done
 echo "Web copies: $(ls quartz/static/web | wc -l | tr -d ' ') of $(ls content/assets/*.png | wc -l | tr -d ' ') images"
+echo "Preview copies: $(ls quartz/static/preview | wc -l | tr -d ' ')"

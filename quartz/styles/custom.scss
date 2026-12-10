@@ -1732,3 +1732,26 @@ html body .page {
     mask: url("./static/websiteLogo.svg") left center / contain no-repeat;
   }
 }
+
+// ===== Under construction: no footer; the placeholder fills the screen =====
+html body .page > #quartz-body:has(.bpl-construction) .center > hr,
+html body .page > #quartz-body:has(.bpl-construction) .bpl-footer-logo,
+html body .page > #quartz-body:has(.bpl-construction) .breadcrumb-container {
+  display: none !important;
+}
+html body .page > #quartz-body:has(.bpl-construction) {
+  padding-bottom: 24px !important;
+}
+html body .bpl-construction {
+  min-height: calc(100dvh - 60px) !important;     // 24px above + 24px below + grid gaps
+}
+@media not all and ($desktop) {
+  html body .bpl-construction {
+    min-height: calc(100dvh - 116px) !important;  // top bar + 24px above + 24px below + gaps
+  }
+}
+
+// ===== Stickers stay with their brackets and punctuation =====
+.bpl-nowrap {
+  white-space: nowrap;
+}

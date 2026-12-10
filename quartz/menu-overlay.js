@@ -162,6 +162,16 @@
     e.stopPropagation()
     setOpen(true)
   }, true)
+  // Stickers and note links: full page load (no quick jump; the fade-in starts fresh)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a.cp-sticker, .center > article a.internal")
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    const url = new URL(a.href, location.href)
+    if (url.origin !== location.origin || /(^|\/)library\/?$/i.test(url.pathname)) return
+    e.preventDefault()
+    e.stopPropagation()
+    location.href = url.href
+  }, true)
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false) })
   // After a page change the Library is always fully closed, even mid-animation
   document.addEventListener("nav", () => {
