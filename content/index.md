@@ -3,6 +3,7 @@ eyebrow: WELCOME
 date: November 28, 2026
 title: Welcome to <br> Bézier Patch Layouts <br> for Industrial Design
 subtitle: An open, structured collection of guides to Bézier surface modeling in Industrial Design. It turns practitioner knowledge scattered across forums and videos into a systematic reference on geometric continuity, control points, and reflection quality, and classifies patch layouts of archetypical shapes by the problems they pose to four-sided surfaces. <br> <br>[[Library|Browse Library]]
+preview: "[[welcome.png]]"
 ---
 
 ![[welcome.png]]
