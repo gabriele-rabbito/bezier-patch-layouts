@@ -1755,3 +1755,314 @@ html body .bpl-construction {
 .bpl-nowrap {
   white-space: nowrap;
 }
+
+// ===== Library end: divider as long as the last folder title, then "Credits" =====
+html body .bpl-library-list hr.bpl-library-divider {
+  height: 0;
+  margin: 0 0 1.4em;
+  border: none;
+  border-top: 1px solid #a3a3a3;
+}
+html body .bpl-library-list ul.bpl-library-end {
+  padding-left: 1.25em;                    // same indent as the notes
+}
+html.bpl-menu-open body .bpl-library-divider {
+  animation: bpl-library-in 0.6s cubic-bezier(0.28, 0.11, 0.32, 1) both;
+  animation-delay: calc(80ms + var(--i, 0) * 30ms);
+}
+html.bpl-menu-closing body .bpl-library-divider {
+  animation: bpl-library-out 0.4s cubic-bezier(0.28, 0.11, 0.32, 1) both !important;
+  animation-delay: calc(min(var(--n, 0) - var(--i, 0), 15) * 20ms) !important;
+}
+
+// ===== Writing styles: center, subtitle, subtitle-grey callouts =====
+// The callout box and title disappear; only the style is applied to what's inside
+.center > article .callout:is([data-callout="center"], [data-callout="subtitle"], [data-callout="subtitle-grey"]) {
+  margin: 1.5em 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+.center > article .callout:is([data-callout="center"], [data-callout="subtitle"], [data-callout="subtitle-grey"]) > .callout-title {
+  display: none !important;
+}
+.center > article .callout:is([data-callout="center"], [data-callout="subtitle"], [data-callout="subtitle-grey"]) > .callout-content {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+}
+.center > article .callout .callout:is([data-callout="center"], [data-callout="subtitle"], [data-callout="subtitle-grey"]) {
+  margin: 0 !important;
+}
+.center > article .callout[data-callout="center"] {
+  text-align: center;
+}
+.center > article .callout:is([data-callout="subtitle"], [data-callout="subtitle-grey"]) :is(p, li) {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 1.17 !important;
+  letter-spacing: 0.009em;
+  color: #000 !important;
+}
+.center > article .callout[data-callout="subtitle-grey"] :is(p, li) {
+  color: #6e6e73 !important;
+}
+@media not all and ($desktop) {
+  .center > article .callout:is([data-callout="subtitle"], [data-callout="subtitle-grey"]) :is(p, li) {
+    font-size: 21px !important;
+    line-height: 1.19 !important;
+  }
+}
+
+// ===== center callout = page content in the vertical middle, left-aligned; no quote lines =====
+.center > article .callout[data-callout="center"] {
+  text-align: left !important;
+}
+.center > article .callout:is([data-callout="center"], [data-callout="subtitle"], [data-callout="subtitle-grey"]) blockquote {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+}
+html body .center > article:has(.callout[data-callout="center"]) .markdown-preview-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100dvh - 249px);     // screen minus the space above and the footer (wide)
+}
+@media not all and ($desktop) {
+  html body .center > article:has(.callout[data-callout="center"]) .markdown-preview-view {
+    min-height: calc(100dvh - 321px);   // same, contracted layout
+  }
+}
+
+// ===== center callout: the title stays in its usual place; only the content below is centered =====
+html body .center > article:has(.callout[data-callout="center"]) .markdown-preview-view {
+  justify-content: flex-start;
+}
+html body .center > article .markdown-preview-view > :has(> .callout[data-callout="center"]) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+// ===== Writing styles: [subtitle] and [subtitle-grey] at the start of a paragraph =====
+.center > article p:is(.bpl-style-subtitle, .bpl-style-subtitle-grey) {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 1.17 !important;
+  letter-spacing: 0.009em;
+  color: #000 !important;
+}
+.center > article p.bpl-style-subtitle-grey {
+  color: #6e6e73 !important;
+}
+@media not all and ($desktop) {
+  .center > article p:is(.bpl-style-subtitle, .bpl-style-subtitle-grey) {
+    font-size: 21px !important;
+    line-height: 1.19 !important;
+  }
+}
+
+// ===== Writing styles: ++black subtitle++ and ::grey subtitle:: =====
+.center > article :is(p, span):is(.bpl-style-subtitle, .bpl-style-subtitle-grey) {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 1.17 !important;
+  letter-spacing: 0.009em;
+  color: #000 !important;
+}
+.center > article :is(p, span).bpl-style-subtitle-grey {
+  color: #6e6e73 !important;
+}
+@media not all and ($desktop) {
+  .center > article :is(p, span):is(.bpl-style-subtitle, .bpl-style-subtitle-grey) {
+    font-size: 21px !important;
+    line-height: 1.19 !important;
+  }
+}
+
+// ===== Centered page (property centered: true): content below the title in the vertical middle =====
+html body .center > article .markdown-preview-view:has(.bpl-centered-body) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 249px);   // screen minus the space above and the footer (wide)
+}
+@media not all and ($desktop) {
+  html body .center > article .markdown-preview-view:has(.bpl-centered-body) {
+    min-height: calc(100dvh - 321px); // same, contracted layout
+  }
+}
+html body .center > article .markdown-preview-view > :is(.bpl-centered-body, :has(.bpl-centered-body)) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+// ===== No footer (property footer: false) =====
+html body .page > #quartz-body:has(.bpl-no-footer) .center > hr,
+html body .page > #quartz-body:has(.bpl-no-footer) .bpl-footer-logo,
+html body .page > #quartz-body:has(.bpl-no-footer) .breadcrumb-container {
+  display: none !important;
+}
+html body .page > #quartz-body:has(.bpl-no-footer) {
+  padding-bottom: 24px !important;
+}
+// Centered page without footer: the centering uses the whole screen below the title
+html body .center > article .markdown-preview-view:has(.bpl-centered-body):has(.bpl-no-footer) {
+  min-height: calc(100dvh - 60px);
+}
+@media not all and ($desktop) {
+  html body .center > article .markdown-preview-view:has(.bpl-centered-body):has(.bpl-no-footer) {
+    min-height: calc(100dvh - 116px);
+  }
+}
+
+// ===== ::text:: = dateline style (small SemiBold capitals), black, no dash =====
+.center > article :is(p, span).bpl-style-subtitle-grey {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.33 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+  color: #000 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// ===== Centered pages that fit the screen: no scrolling, no bounce =====
+html.bpl-fit-page,
+html.bpl-fit-page body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+// ===== Centered page without footer: exactly one screen tall (no empty strip at the bottom) =====
+html body .page > #quartz-body:has(.bpl-centered-body):has(.bpl-no-footer) {
+  padding-bottom: 0 !important;
+  row-gap: 0 !important;
+}
+@media all and ($desktop) {
+  html body .center > article .markdown-preview-view:has(.bpl-centered-body):has(.bpl-no-footer) {
+    min-height: calc(100dvh - 24px) !important;   // screen minus the space above the content
+  }
+}
+@media not all and ($desktop) {
+  html body .center > article .markdown-preview-view:has(.bpl-centered-body):has(.bpl-no-footer) {
+    min-height: calc(100dvh - 56px) !important;   // screen minus the top bar
+  }
+}
+
+// ===== Centered pages: normal paragraph gaps (they were doubled), still centered =====
+html body .center > article .markdown-preview-view > .bpl-centered-body {
+  display: block !important;
+  flex: none !important;
+  margin-top: auto !important;
+  margin-bottom: auto !important;
+}
+
+// ===== Pages with no title, eyebrow or subtitle: no empty title area =====
+.center > article .bpl-article-header:empty {
+  display: none !important;
+}
+// Centered page without footer, wide layout: center on the whole window height
+@media all and ($desktop) {
+  html body .center > article .markdown-preview-view:has(.bpl-centered-body):has(.bpl-no-footer) {
+    min-height: 100dvh !important;
+  }
+}
+
+// ===== Links to other websites: underlined, same look as the surrounding text, no icon =====
+.center > article a.external {
+  color: inherit !important;
+  font-weight: inherit !important;
+  background: none !important;
+  padding: 0 !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+.center > article a.external .external-icon,
+.center > article a.external svg {
+  display: none !important;
+}
+
+// ===== Footer note (note tagged "footer"): small grey text below the footer logo =====
+.page > #quartz-body .center > .bpl-footer-logo:has(+ .bpl-footer-note) {
+  margin-bottom: 0.75rem !important;
+}
+.page > #quartz-body .center > .bpl-footer-note {
+  margin: 0 16.667% 3.5rem;
+}
+@media not all and ($desktop) {
+  .page > #quartz-body .center > .bpl-footer-note {
+    margin: 0 20px 3.5rem;
+  }
+}
+.page > #quartz-body .center > .bpl-footer-note :is(p, li) {
+  margin: 0 0 0.4em !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  color: #6e6e73 !important;
+}
+html body .page > #quartz-body:has(.bpl-no-footer) .bpl-footer-note,
+html body .page > #quartz-body:has(.bpl-construction) .bpl-footer-note {
+  display: none !important;
+}
+
+// ===== Footer note: body text style =====
+.page > #quartz-body .center > .bpl-footer-note :is(p, li) {
+  font-size: 19px !important;
+  font-weight: 360 !important;
+  line-height: 1.42 !important;
+  color: #000 !important;
+}
+@media not all and ($desktop) {
+  .page > #quartz-body .center > .bpl-footer-note :is(p, li) {
+    font-size: 17px !important;
+    line-height: 1.47 !important;
+  }
+}
+
+// ===== Footer order: breadcrumbs, divider, logo, note =====
+html body .page > #quartz-body .center > .breadcrumb-container {
+  margin: 3rem 0 0.75rem !important;
+}
+html body .page > #quartz-body .center > .breadcrumb-container + hr {
+  margin-top: 0 !important;
+}
+html body .page > #quartz-body .center > :is(.bpl-footer-logo, .bpl-footer-note):last-child {
+  margin-bottom: 0 !important;
+}
+
+// ===== Footer: no leftover gap below the last item (logo or note) =====
+html body .page > #quartz-body .center > .bpl-footer-note,
+html body .page > #quartz-body .center > .bpl-footer-logo:not(:has(+ .bpl-footer-note)) {
+  margin-bottom: 0 !important;
+}
+
+// ===== Footer note as a link to Credits: same look, underline on hover =====
+.page > #quartz-body .center > a.bpl-footer-note {
+  display: block;
+  color: inherit !important;
+  background: none !important;
+  text-decoration: none !important;
+}
+.page > #quartz-body .center > a.bpl-footer-note:hover :is(p, li) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+// ===== Footer note link: always underlined =====
+.page > #quartz-body .center > a.bpl-footer-note :is(p, li) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}

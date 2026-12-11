@@ -19,9 +19,13 @@
   const stripOrder = (s) => String(s).replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ").trim().replace(/^\d+\s*[-\u2013\u2014._)]?\s*/, "")
   const byKey = (a, b) => a.key.localeCompare(b.key, undefined, { numeric: true, sensitivity: "base" })
 
+  // The "Credits" note sits apart, below a divider at the end of the Library
+  const isCredits = (slug, data) => String(data.title || "").trim().toLowerCase() === "credits" || /credits$/i.test(slug.split("/").pop())
   function buildTree(index) {
     const root = { title: "", key: "", path: "", children: {}, pages: [] }
     for (const [slug, data] of Object.entries(index)) {
+      if (isCredits(slug, data)) continue
+      if ((data.tags || []).some((t) => t === "footer" || t === "hidden")) continue
       if (slug === "index" || slug === "tags" || slug.startsWith("tags/")) continue
       const parts = slug.split("/")
       const fileParts = String(data.filePath || "").split("/")
@@ -83,6 +87,26 @@
     const index = await loadIndex()
     const counter = { n: 1 }
     list.replaceChildren(renderList(buildTree(index), rootPath(), document.body.dataset.slug || "", counter))
+    const credits = Object.entries(index).find(([s, d]) => isCredits(s, d))
+    if (credits) {
+      const hr = document.createElement("hr")
+      hr.className = "bpl-library-divider"
+      hr.style.setProperty("--i", String(counter.n++))
+      const ul = document.createElement("ul")
+      ul.className = "bpl-library-end"
+      const li = document.createElement("li")
+      const a = document.createElement("a")
+      a.href = rootPath() + credits[0]
+      a.textContent = stripOrder(credits[1].title || "Credits")
+      a.style.setProperty("--i", String(counter.n++))
+      if ((document.body.dataset.slug || "") === credits[0]) a.setAttribute("aria-current", "page")
+      li.appendChild(a)
+      ul.appendChild(li)
+      list.append(hr, ul)
+      const names = list.querySelectorAll(".bpl-library-folder-name")
+      const lastName = names[names.length - 1]
+      if (lastName) requestAnimationFrame(() => { hr.style.width = lastName.getBoundingClientRect().width + "px" })
+    }
     overlay.style.setProperty("--n", String(counter.n))
   }
 
@@ -105,6 +129,42 @@
     a.href = rootPath()
     a.setAttribute("aria-label", "Home")
     hr.after(a)
+  }
+  // Footer note: the text of the note tagged "footer", shown below the footer logo
+  let footerNote = null
+  async function footerText() {
+    const logo = document.querySelector(".bpl-footer-logo")
+    if (!logo || document.querySelector(".bpl-footer-note")) return
+    if (footerNote === null) {
+      footerNote = ""
+      const index = await loadIndex()
+      const entry = Object.entries(index).find(([, d]) => (d.tags || []).includes("footer"))
+      if (entry) {
+        const pageUrl = new URL(rootPath() + entry[0], location.href)
+        const html = await fetch(pageUrl).then((r) => r.text()).catch(() => "")
+        const doc = new DOMParser().parseFromString(html, "text/html")
+        const view = doc.querySelector(".center > article .markdown-preview-view")
+        if (view) {
+          view.querySelectorAll(".bpl-article-header, [hidden]").forEach((e) => e.remove())
+          view.querySelectorAll("a[href]").forEach((a) => a.setAttribute("href", new URL(a.getAttribute("href"), pageUrl).href))
+          footerNote = view.innerHTML.trim()
+        }
+      }
+    }
+    if (!footerNote || document.querySelector(".bpl-footer-note")) return
+    const credits = Object.entries(await loadIndex()).find(([s, d]) => isCredits(s, d))
+    const box = document.createElement(credits ? "a" : "div")
+    box.className = "bpl-footer-note"
+    if (credits) box.href = rootPath() + credits[0]
+    box.innerHTML = footerNote
+    box.querySelectorAll("a").forEach((a) => { const s = document.createElement("span"); s.innerHTML = a.innerHTML; a.replaceWith(s) })
+    logo.after(box)
+  }
+  // Breadcrumbs above the footer divider
+  function moveBreadcrumbs() {
+    const hr = document.querySelector(".center > hr")
+    const bc = document.querySelector(".breadcrumb-container")
+    if (hr && bc && hr.previousElementSibling !== bc) hr.before(bc)
   }
   // Breadcrumbs: hide the order numbers
   function tidyBreadcrumbs() {
@@ -140,8 +200,10 @@
   function setup() {
     ensureOverlay()
     tidyBreadcrumbs()
-    document.title = document.title.replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ")
+    document.title = stripOrder(document.title)
+    moveBreadcrumbs()
     footerLogo()
+    footerText()
     linkStickers()
     if (document.querySelector(".bpl-menu-button")) return
     const button = document.createElement("button")
@@ -229,3 +291,4 @@
   document.addEventListener("nav", setup)
   setup()
 })()
+

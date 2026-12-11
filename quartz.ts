@@ -128,6 +128,16 @@ config.plugins.transformers.push({
   ],
 })
 
+// Did the note itself set a title property? (Quartz fills in the file name otherwise)
+function hasTitleProperty(file: any): boolean {
+  try {
+    const src = readFileSync(String(file.path ?? file.data.filePath), "utf8")
+    const fm = src.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+    return !!fm && /^title\s*:/m.test(fm[1])
+  } catch {
+    return true
+  }
+}
 // Article header (AN style): eyebrow, date, title and subtitle from Properties
 function formatDate(d: any): string {
   if (!d) return ""
@@ -185,7 +195,7 @@ config.plugins.transformers.push({
       if (date) eyebrow.push(el("div", "bpl-eyebrow-date", [{ type: "text", value: date }]))
       const children: any[] = []
       if (eyebrow.length) children.push(el("div", "bpl-eyebrow", eyebrow))
-      children.push(el("h1", "bpl-title", inlineCode(propText(fm.title ?? file.stem ?? ""), slug, allSlugs)))
+      if (hasTitleProperty(file)) children.push(el("h1", "bpl-title", inlineCode(propText(fm.title ?? file.stem ?? ""), slug, allSlugs)))
       if (fm.subtitle) children.push(el("p", "bpl-subtitle", inlineCode(propText(fm.subtitle), slug, allSlugs)))
       const header = el("header", "bpl-article-header", children)
       // Same label styling and stickers as the body text
@@ -289,12 +299,87 @@ config.plugins.transformers.push({
         fm.socialImage = "og-image.png"
       }
       if (fm.title) fm.title = clean(fm.title)
+      if (fm["library-title"]) fm.title = clean(fm["library-title"])
       if (fm.subtitle) fm.subtitle = clean(fm.subtitle)
       const description = fm.description ? clean(fm.description) : fm.subtitle
       if (description) {
         fm.description = description
         file.data.description = description
+      } else if (file.data.description) {
+        // No subtitle: clean the text-based description (writing markers, line breaks)
+        file.data.description = String(file.data.description).replace(/<br\s*\/?>/gi, " ").replace(/\+\+|::|==/g, "").replace(/\s+/g, " ").trim()
       }
+    },
+  ],
+})
+
+// Writing styles: ++text++ = black subtitle style, ::text:: = grey subtitle style
+// A whole paragraph wrapped in the markers gets the style (links and labels inside are fine); short runs inside a sentence too
+const STYLE_MARKS: Record<string, string> = { "++": "bpl-style-subtitle", "::": "bpl-style-subtitle-grey" }
+config.plugins.transformers.push({
+  name: "WritingStyles",
+  htmlPlugins: () => [
+    () => (tree: any) => {
+      visit(tree, "element", (node: any) => {
+        if (node.tagName !== "p" || !node.children.length) return
+        const first = node.children[0]
+        const last = node.children[node.children.length - 1]
+        for (const [mark, cls] of Object.entries(STYLE_MARKS)) {
+          const a = first.type === "text" ? String(first.value).trimStart() : ""
+          const b = last.type === "text" ? String(last.value).trimEnd() : ""
+          if (a.startsWith(mark) && !/\s/.test(a.charAt(mark.length)) && b.endsWith(mark) && (first !== last || a.length > 2 * mark.length)) {
+            first.value = a.slice(mark.length)
+            last.value = String(last.value).trimEnd().slice(0, -mark.length)
+            const c = Array.isArray(node.properties?.className) ? node.properties.className : []
+            node.properties = { ...(node.properties || {}), className: [...c, cls] }
+            // Markers may also wrap each line: remove them at every line start and end
+            const esc = mark.replace(/[+]/g, "\\+")
+            for (const ch of node.children) {
+              if (ch.type === "text") ch.value = String(ch.value).replace(new RegExp(esc + "(\\s*)$"), "$1").replace(new RegExp("^(\\s*)" + esc), "$1")
+            }
+            return
+          }
+        }
+        node.children = node.children.flatMap((child: any) => {
+          if (child.type !== "text") return [child]
+          const parts = String(child.value).split(/(\+\+(?=\S)[^+\n]*?\S\+\+|::(?=\S)[^:\n]*?\S::)/)
+          if (parts.length === 1) return [child]
+          return parts.filter(Boolean).map((part: string) => {
+            const mark = part.slice(0, 2)
+            if (STYLE_MARKS[mark] && part.length > 4 && part.endsWith(mark))
+              return { type: "element", tagName: "span", properties: { className: [STYLE_MARKS[mark]] }, children: [{ type: "text", value: part.slice(2, -2) }] }
+            return { type: "text", value: part }
+          })
+        })
+      })
+    },
+  ],
+})
+
+// Centered page: property centered: true puts everything below the page header in the vertical middle of the screen
+config.plugins.transformers.push({
+  name: "CenteredPage",
+  htmlPlugins: () => [
+    () => (tree: any, file: any) => {
+      const v = file.data.frontmatter?.centered
+      if (!(v === true || String(v).toLowerCase() === "true")) return
+      const isHeader = (c: any) => c.type === "element" && c.tagName === "header"
+      tree.children = [
+        ...tree.children.filter(isHeader),
+        { type: "element", tagName: "div", properties: { className: ["bpl-centered-body"] }, children: tree.children.filter((c: any) => !isHeader(c)) },
+      ]
+    },
+  ],
+})
+
+// No footer: property footer: false hides the divider, footer logo and breadcrumbs on that page
+config.plugins.transformers.push({
+  name: "NoFooter",
+  htmlPlugins: () => [
+    () => (tree: any, file: any) => {
+      const v = file.data.frontmatter?.footer
+      if (!(v === false || String(v).toLowerCase() === "false")) return
+      tree.children.push({ type: "element", tagName: "span", properties: { className: ["bpl-no-footer"], hidden: true }, children: [] })
     },
   ],
 })

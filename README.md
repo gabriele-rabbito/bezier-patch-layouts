@@ -1,17 +1,31 @@
-# Quartz v5
 
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
 
-Quartz is a set of tools that helps you publish your [digital garden](https://jzhao.xyz/posts/networked-thought) and notes as a website for free.
+## Bézier Patch Layouts <br>for Industrial Design
 
-🔗 Read the documentation and get started: https://quartz.jzhao.xyz/
+A practical guide to 
+single-span surface 
+modeling.
 
-[Join the Discord Community](https://discord.gg/cRFFHYye7t)
+## Website 
 
-## Sponsors
+[Bézier Patch Layouts<br>for Industrial Design](https://gabriele-rabbito.github.io/bezier-patch-layouts)
 
-<p align="center">
-  <a href="https://github.com/sponsors/jackyzha0">
-    <img src="https://cdn.jsdelivr.net/gh/jackyzha0/jackyzha0/sponsorkit/sponsors.svg" />
-  </a>
-</p>
+Developed as a Master's Thesis
+in Design & Engineering
+at Politecnico di Milano
+
+## Authors
+
+Website and Content
+Gabriele Rabbito, Industrial Designer
+
+Theory and Methodology
+Riccardo Gatti, Adjunct Professor
+Department of Design, Politecnico di Milano
+ 
+## Copyright
+
+Text and images
+© 2026 Gabriele Rabbito and Riccardo Gatti.
+All rights reserved until a license is published.
+Built with [Quartz](https://github.com/jackyzha0/quartz)
