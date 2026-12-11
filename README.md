@@ -2,30 +2,20 @@
 
 ## Bézier Patch Layouts <br>for Industrial Design
 
-A practical guide to 
-single-span surface 
-modeling.
+A practical guide to <br> single-span surface <br> modeling.
 
 ## Website 
 
 [Bézier Patch Layouts<br>for Industrial Design](https://gabriele-rabbito.github.io/bezier-patch-layouts)
 
-Developed as a Master's Thesis
-in Design & Engineering
-at Politecnico di Milano
+Developed as a Master's Thesis <br> in Design & Engineering <br> at Politecnico di Milano
 
 ## Authors
 
-Website and Content
-Gabriele Rabbito, Industrial Designer
+Website and Content <br> Gabriele Rabbito, Industrial Designer
 
-Theory and Methodology
-Riccardo Gatti, Adjunct Professor
-Department of Design, Politecnico di Milano
+Theory and Methodology <br> Riccardo Gatti, Adjunct Professor <br> Department of Design, Politecnico di Milano
  
 ## Copyright
 
-Text and images
-© 2026 Gabriele Rabbito and Riccardo Gatti.
-All rights reserved until a license is published.
-Built with [Quartz](https://github.com/jackyzha0/quartz)
+Text and images <br> © 2026 Gabriele Rabbito and Riccardo Gatti. <br> All rights reserved until a license is published. <br> Built with [Quartz](https://github.com/jackyzha0/quartz)
