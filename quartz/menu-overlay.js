@@ -77,7 +77,18 @@
     overlay = document.createElement("div")
     overlay.className = "bpl-library"
     overlay.innerHTML = '<div class="bpl-library-inner"><div class="bpl-library-col"><h2 class="bpl-library-title">Library</h2><nav class="bpl-library-list" aria-label="Library"></nav></div></div>'
-    overlay.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false) })
+    overlay.addEventListener("click", (e) => {
+      const a = e.target.closest("a")
+      if (!a) return
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+      // Play the closing animation, then load the page fully (the white page still covers the old one)
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
+      const url = new URL(a.href, location.href)
+      if (url.pathname === location.pathname) { try { sessionStorage.setItem("bpl-same-page", "1") } catch (err) {} }
+      setTimeout(() => { location.href = url.href }, Math.max(0, closeEndsAt - performance.now()))
+    })
     document.body.appendChild(overlay)
     return overlay
   }
@@ -226,12 +237,13 @@
   }, true)
   // Stickers and note links: full page load (no quick jump; the fade-in starts fresh)
   document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("a.cp-sticker, .center > article a.internal")
+    const a = e.target.closest && e.target.closest("a.cp-sticker, .center > article a.internal, a.bpl-footer-logo, a.bpl-footer-note, .page-title a, .breadcrumb-container a")
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
     const url = new URL(a.href, location.href)
     if (url.origin !== location.origin || /(^|\/)library\/?$/i.test(url.pathname)) return
     e.preventDefault()
     e.stopPropagation()
+    if (url.pathname === location.pathname) { try { sessionStorage.setItem("bpl-same-page", "1") } catch (err) {} }
     location.href = url.href
   }, true)
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false) })
@@ -292,3 +304,40 @@
   setup()
 })()
 
+
+// Reload and back/forward: return to the exact spot, once carousels and fonts are in place
+;(function () {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const key = () => "bpl-scroll:" + location.pathname;
+  window.addEventListener("pagehide", () => {
+    try { sessionStorage.setItem(key(), String(window.scrollY)); } catch (e) {}
+  });
+  function restore() {
+    let y = null;
+    try { y = sessionStorage.getItem(key()); } catch (e) {}
+    const nav = performance.getEntriesByType("navigation")[0];
+    let same = false;
+    try { same = !!sessionStorage.getItem("bpl-same-page"); sessionStorage.removeItem("bpl-same-page"); } catch (e) {}
+    if (y === null || !nav || (nav.type !== "reload" && nav.type !== "back_forward" && !same)) return;
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(() => {
+      const target = Number(y);
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, target)));
+      // Late content (like the footer note) can still grow the page: hold the spot for a moment
+      const ro = new ResizeObserver(() => { if (Math.abs(window.scrollY - target) > 1) window.scrollTo(0, target); });
+      ro.observe(document.body);
+      const stop = () => {
+        ro.disconnect();
+        window.removeEventListener("wheel", stop);
+        window.removeEventListener("touchstart", stop);
+        window.removeEventListener("keydown", stop);
+      };
+      window.addEventListener("wheel", stop, { passive: true });
+      window.addEventListener("touchstart", stop, { passive: true });
+      window.addEventListener("keydown", stop);
+      setTimeout(stop, 2000);
+    });
+  }
+  if (document.readyState === "complete") restore();
+  else window.addEventListener("load", restore);
+})()
