@@ -81,13 +81,12 @@
       const a = e.target.closest("a")
       if (!a) return
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-      // Play the closing animation, then load the page fully (the white page still covers the old one)
+      // A choice goes straight to the page (the closing animation is only for the close button and Escape)
       e.preventDefault()
       e.stopPropagation()
-      setOpen(false)
       const url = new URL(a.href, location.href)
       if (url.pathname === location.pathname) { try { sessionStorage.setItem("bpl-same-page", "1") } catch (err) {} }
-      setTimeout(() => { location.href = url.href }, Math.max(0, closeEndsAt - performance.now()))
+      location.href = url.href
     })
     document.body.appendChild(overlay)
     return overlay

@@ -7,7 +7,7 @@ const config = await loadQuartzConfig()
 // Headings: Source Sans 3 (variable successor of Source Sans Pro), extra weights
 config.configuration.theme.typography.header = {
   name: "Source Sans 3",
-  weights: [200, 300, 400, 500, 600, 700],
+  weights: [200, 300, 400, 500, 600, 670, 700],
 }
 
 // Body text: Source Sans 3, including 360 for the main content column

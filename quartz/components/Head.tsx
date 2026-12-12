@@ -108,6 +108,9 @@ export default (() => {
         )}
 
         <link rel="icon" href={iconPath} />
+        <link rel="icon" href={joinSegments(baseDir, "static/icon.svg")} type="image/svg+xml" />
+        <link rel="apple-touch-icon" href={joinSegments(baseDir, "static/apple-touch-icon.png")} />
+        <meta name="tdm-reservation" content="1" />
         <meta name="description" content={description} />
         <meta name="generator" content="Quartz" />
 

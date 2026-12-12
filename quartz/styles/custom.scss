@@ -2066,3 +2066,44 @@ html body .page > #quartz-body .center > .bpl-footer-logo:not(:has(+ .bpl-footer
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
 }
+
+// ===== Titles tuned to AN (measured): +8% size, SemiBold, thinned rendering =====
+// Source Sans capitals are 65% of the font size vs 70% in SF Pro Display, so 52px matches AN's 48px;
+// SemiBold matches SF Bold's visual weight and the width of AN's lines (754 vs 758px on a test sentence)
+html body .center > article h1.bpl-title,
+html body .bpl-library-title {
+  font-size: 52px !important;
+  font-weight: 600 !important;
+  line-height: 1.08 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media all and ($tablet) {
+  html body .center > article h1.bpl-title,
+  html body .bpl-library-title {
+    font-size: 43px !important;
+    line-height: 1.1 !important;
+  }
+}
+@media all and ($mobile) {
+  html body .center > article h1.bpl-title,
+  html body .bpl-library-title {
+    font-size: 35px !important;
+    line-height: 1.125 !important;
+  }
+}
+
+// ===== Titles: weight 670 (ink density measured equal to SF Pro Display Bold) =====
+html body .center > article h1.bpl-title,
+html body .bpl-library-title {
+  font-weight: 670 !important;
+}
+
+// ===== Centered pages: keep 1.5rem of air above and below the content =====
+// When the content fits, it stays centered; when it is taller than the screen,
+// it starts 1.5rem below the top (like every other page) and scrolls normally
+html body .center > article .markdown-preview-view:has(.bpl-centered-body) {
+  box-sizing: border-box;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
